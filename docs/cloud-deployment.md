@@ -28,6 +28,8 @@ On startup, Spring creates missing tables without deleting anything. The demo se
 Set BACKEND_URL (production) to the Render service origin, e.g. https://your-service.onrender.com. Redeploy the frontend. The public site uses the same-origin API proxy so no database credentials are sent to browsers. The timeout allows for slow free-tier startup. If the backend is asleep, allow it to start and press Refresh data.
 
 ## Testing
+
+Run `node --test scripts/proxy-tests.cjs` to check the Vercel proxy locally. Run `API_BASE_URL=https://vehicle-service-centre-frontend.vercel.app/api node scripts/cloud-smoke.mjs` after the cloud stack is connected for dashboard consistency and a temporary, cleaned-up CRUD workflow.
 - GET /api/health should report status UP and database UP.
 - GET /api/dashboard/summary should show the seeded totals on a fresh database.
 - Compare /api/dashboard/job-status-counts with /api/job-cards and /api/dashboard/summary.
