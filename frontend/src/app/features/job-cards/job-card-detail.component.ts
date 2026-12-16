@@ -52,6 +52,9 @@ interface StatusAction {
               </div>
 
               <div class="section-heading"><h2>Assignment and dates</h2></div>
+              @if (isTerminal(card.jobStatus)) {
+                <p class="muted">{{ card.jobStatus === 'COMPLETED' ? 'Completed job details are locked. The job can only be marked delivered.' : 'Delivered job details are read-only.' }}</p>
+              }
               <div class="form-grid">
                 <app-form-field label="Technician" id="detail-technician" [error]="errorFor('technicianId')">
                   <select id="detail-technician" class="input" formControlName="technicianId" [attr.aria-describedby]="'detail-technician-help'" [attr.aria-invalid]="isInvalid('technicianId')">
@@ -71,7 +74,9 @@ interface StatusAction {
 
               <div class="section-heading">
                 <h2>Service tasks</h2>
-                <button class="btn btn-secondary" type="button" (click)="addTask()">Add task</button>
+                @if (!isTerminal(card.jobStatus)) {
+                  <button class="btn btn-secondary" type="button" (click)="addTask()">Add task</button>
+                }
               </div>
               <div formArrayName="serviceTasks" class="stack">
                 @for (task of tasks.controls; let i = $index; track i) {
@@ -88,7 +93,7 @@ interface StatusAction {
                     <app-form-field label="Rate" [id]="'detail-task-rate-' + i" [required]="true" [error]="errorFor('serviceTasks.' + i + '.hourlyRate')">
                       <input [id]="'detail-task-rate-' + i" class="input" type="number" step="0.01" formControlName="hourlyRate">
                     </app-form-field>
-                    @if (tasks.controls.length > 1) {
+                    @if (!isTerminal(card.jobStatus) && tasks.controls.length > 1) {
                       <button class="btn btn-text" type="button" (click)="removeTask(i)">Remove task</button>
                     }
                   </div>
@@ -115,7 +120,7 @@ interface StatusAction {
               <div class="section-heading"><h2>Change status</h2></div>
               <div class="stack">
                 @for (action of transitions(); track action.status) {
-                  <button class="btn btn-secondary" type="button" (click)="transition(action.status)">{{ action.label }}</button>
+                  <button class="btn btn-secondary" type="button" (click)="transition(action.status)" [disabled]="submitting()">{{ action.label }}</button>
                 }
                 @if (!transitions().length) {
                   <p class="muted">No further status changes are available.</p>
@@ -135,9 +140,11 @@ interface StatusAction {
             </section>
           </div>
 
-          <div class="form-actions">
-            <button class="btn btn-primary" type="submit" [disabled]="submitting()" [attr.aria-busy]="submitting()">Save changes</button>
-          </div>
+          @if (!isTerminal(card.jobStatus)) {
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" [disabled]="submitting()" [attr.aria-busy]="submitting()">Save changes</button>
+            </div>
+          }
         </form>
       }
 
@@ -207,6 +214,7 @@ export class JobCardDetailComponent implements OnInit {
           completionNotes: result.card.completionNotes ?? ''
         });
         this.rebuildTasks(result.card);
+        if (this.isTerminal(result.card.jobStatus)) this.form.disable({ emitEvent: false });
         this.loading.set(false);
       },
       error: (failure: unknown) => {
@@ -303,6 +311,8 @@ export class JobCardDetailComponent implements OnInit {
   }
 
   save(nextStatus?: string): void {
+    const current = this.jobCard()?.jobStatus;
+    if (this.submitting() || !current || current === 'DELIVERED' || (current === 'COMPLETED' && nextStatus !== 'DELIVERED')) return;
     this.success.set('');
     const value = this.form.getRawValue();
     const status = nextStatus ?? value.jobStatus;
@@ -329,6 +339,7 @@ export class JobCardDetailComponent implements OnInit {
       next: (card) => {
         this.jobCard.set(card);
         this.form.controls.jobStatus.setValue(card.jobStatus);
+        if (this.isTerminal(card.jobStatus)) this.form.disable({ emitEvent: false });
         this.submitting.set(false);
         this.success.set('Job card saved.');
       },
