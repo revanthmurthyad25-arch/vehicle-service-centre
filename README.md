@@ -113,7 +113,7 @@ Vercel hosts the static Angular frontend. The Spring Boot API and MySQL database
 - Build: `npm --prefix frontend run build`
 - Output: `frontend/dist/vehicle-job-card/browser`
 - SPA rewrites for all Angular routes
-- `api/[...path].js` as the `/api` proxy to `BACKEND_URL`
+- `api/proxy.js` as the `/api` proxy to `BACKEND_URL`
 
 Deploy steps:
 

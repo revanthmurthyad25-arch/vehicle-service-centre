@@ -15,8 +15,12 @@ module.exports = async function handler(req, res) {
     if (!backend) return res.status(503).json({ message: 'The cloud API has not been configured yet.' });
     const base = backend.endsWith('/api') ? backend : `${backend}/api`;
     const requestUrl = new URL(req.url || '/', 'http://localhost');
-    const apiPath = requestUrl.pathname.replace(/^\/api/, '') || '/';
-    const target = `${base}${apiPath}${requestUrl.search}`;
+    const route = req.query?.route ?? requestUrl.searchParams.get('route');
+    const originalPath = requestUrl.pathname.replace(/^\/api\/?/, '');
+    const path = (Array.isArray(route) ? route.join('/') : route || originalPath).replace(/^\/+/, '');
+    requestUrl.searchParams.delete('route');
+    if (!/^(?:health|dashboard|reports|customers|vehicles|technicians|service-bookings|job-cards)(?:\/|$)/.test(path)) return res.status(404).json({ message: 'Unknown API path' });
+    const target = `${base}/${path}${requestUrl.search}`;
 
     const headers = {};
     for (const [name, value] of Object.entries(req.headers || {})) {
@@ -26,7 +30,9 @@ module.exports = async function handler(req, res) {
     }
 
     let body;
-    if (req.body !== undefined && req.body !== null) {
+    if (['GET', 'HEAD'].includes(req.method)) {
+      body = undefined;
+    } else if (req.body !== undefined && req.body !== null) {
       body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
     } else if (!['GET', 'HEAD'].includes(req.method)) {
       body = await readBody(req);
@@ -45,6 +51,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
+    if (response.status === 204) return res.status(204).end();
     res.status(response.status).send(Buffer.from(await response.arrayBuffer()));
   } catch (error) {
     res.status(502).json({ message: 'API proxy failed', detail: 'The backend may be waking up. Please try again shortly.' });
