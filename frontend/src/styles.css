@@ -256,3 +256,13 @@ textarea.input { min-height: 6rem; resize: vertical; }
 @media(max-width:78rem){ .dashboard-hero { grid-template-columns:minmax(0,1fr); } }
 @media(max-width:60rem){ .dashboard-page .analytics-grid{grid-template-columns:minmax(0,1fr)} .dashboard-page .analytics-kpis,.dashboard-secondary{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media(max-width:38rem){ .dashboard-page .analytics-card{padding:16px} .status-donut-layout{grid-template-columns:1fr} .status-donut{width:148px} .dashboard-page .stat{min-height:100px} .dashboard-page .stat-hint{font-size:.68rem} .grouped-trend{gap:4px} .chart-total{font-size:.68rem} }
+
+/* Keep KPI labels and amounts on distinct lines at every viewport. */
+.dashboard-page .stat { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; }
+.dashboard-page .stat-label,.dashboard-page .stat-value { display:block; }
+.dashboard-page .stat-value { margin-top:2px; line-height:1.15; color:var(--text-primary); }
+.dashboard-page .stat-link .stat-value { color:var(--link); }
+.dashboard-page .stat-link .overdue-value { color:var(--danger); }
+.dashboard-page .stat-link:hover { border-color:var(--border-strong); background:var(--surface-raised); }
+.dashboard-page .dashboard-secondary .stat { min-height:88px; }
+@media(max-width:23rem){ .dashboard-page .analytics-kpis { grid-template-columns:minmax(0,1fr); } }
