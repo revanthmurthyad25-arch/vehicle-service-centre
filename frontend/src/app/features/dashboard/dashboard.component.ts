@@ -116,6 +116,20 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusB
           </section>
         </div>
 
+        <section class="card analytics-card">
+          <h2>Monthly estimated labour value</h2>
+          <p class="muted">Labour estimates by job opening month — not collected revenue</p>
+          <div class="trend-chart">
+            @for (month of monthlyLabour(); track month.label) {
+              <div class="trend-column">
+                <strong class="num">₹{{ month.count | number:'1.0-0' }}</strong>
+                <div class="trend-track"><div class="trend-fill" [style.height.%]="labourHeight(month.count)"></div></div>
+                <span>{{ month.label }}</span>
+              </div>
+            }
+          </div>
+        </section>
+
         <div class="split">
           <section class="card">
             <div class="section-heading">
@@ -311,6 +325,19 @@ export class DashboardComponent implements OnInit {
   workloadWidth(count: number): number {
     const max = Math.max(...this.technicianWorkload().map((person) => person.count), 1);
     return (count / max) * 100;
+  }
+
+  monthlyLabour(): { label: string; count: number }[] {
+    const now = new Date();
+    return Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+      const key = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+      return { label: date.toLocaleDateString('en-IN', { month: 'short' }), count: this.allJobs().filter(job => job.openedDate.startsWith(key)).reduce((sum, job) => sum + Number(job.labourEstimate ?? 0), 0) };
+    });
+  }
+
+  labourHeight(count: number): number {
+    return count / Math.max(1, ...this.monthlyLabour().map(month => month.count)) * 100;
   }
 
   private toJobRow(card: JobCard): Record<string, unknown> {
