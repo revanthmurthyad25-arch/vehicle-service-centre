@@ -18,7 +18,7 @@ import { ConfirmDialogComponent, DataTableComponent, ErrorMessageComponent, Page
       <div class="toolbar">
         <div class="filter">
           <label for="job-status">Job status</label>
-          <select id="job-status" class="input" (change)="onStatus($event)">
+          <select id="job-status" class="input" [value]="status()" (change)="onStatus($event)">
             <option value="">All statuses</option>
             <option value="OPEN">Open</option>
             <option value="IN_PROGRESS">In progress</option>
@@ -30,19 +30,19 @@ import { ConfirmDialogComponent, DataTableComponent, ErrorMessageComponent, Page
         <div class="filter">
           <label for="job-technician">Technician</label>
           <select id="job-technician" class="input" (change)="onTechnician($event)">
-            <option value="0">All technicians</option>
+            <option value="0" [selected]="technicianId() === 0">All technicians</option>
             @for (technician of technicians(); track technician.id) {
-              <option [value]="technician.id">{{ technician.fullName }}</option>
+              <option [value]="technician.id" [selected]="technician.id === technicianId()">{{ technician.fullName }}</option>
             }
           </select>
         </div>
         <div class="filter">
           <label for="job-date">Promised date</label>
-          <input id="job-date" class="input" type="date" (change)="onDate($event)">
+          <input id="job-date" class="input" type="date" [value]="promisedDate()" (change)="onDate($event)">
         </div>
         <div class="filter">
           <label for="job-overdue">Overdue</label>
-          <select id="job-overdue" class="input" (change)="onOverdue($event)">
+          <select id="job-overdue" class="input" [value]="overdue() ? 'true' : ''" (change)="onOverdue($event)">
             <option value="">All jobs</option>
             <option value="true">Overdue only</option>
           </select>

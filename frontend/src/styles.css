@@ -207,3 +207,52 @@ textarea.input { min-height: 6rem; resize: vertical; }
 .workload-row { grid-template-columns: minmax(7rem, 1fr) minmax(4rem, 1.4fr) 4rem; }
 .workload-fill { background: var(--success); }
 @media (max-width: 60rem) { .analytics-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Analytics-first dashboard: responsive, readable, no charting dependency. */
+.dashboard-page .analytics-kpis, .dashboard-secondary { grid-template-columns: repeat(4,minmax(0,1fr)); margin-top: 0; }
+.dashboard-page .analytics-grid { margin-top: 0; gap: 16px; }
+.dashboard-hero { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+.dashboard-page .stat { border-radius: 12px; min-height: 116px; }
+.dashboard-page .stat-value { font-size: clamp(1.45rem,2.5vw,2.1rem); }
+.dashboard-page .analytics-card { border-radius: 12px; padding: 22px; }
+.dashboard-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:.78rem; color:var(--text-muted); }
+.live-dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#2dd4bf; }
+.overdue-value { color:var(--danger); }
+.dashboard-loading { text-align:center; padding:48px 20px; }
+.dashboard-loading .skeleton-row { margin:0 auto 20px; max-width:320px; border-radius:8px; }
+.chart-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:.75rem; color:var(--text-secondary); margin:0 0 16px; }
+.chart-legend span { display:inline-flex; align-items:center; gap:6px; }
+.chart-key { display:inline-block; width:10px; height:10px; border-radius:3px; flex:none; }
+.booking-key,.booking-fill { background:#2dd4bf; }
+.jobs-key,.jobs-fill,.stack-active { background:#7c9aff; }
+.done-key,.stack-done { background:#2dd4bf; }
+.grouped-trend { gap:6px; min-height:184px; }
+.group-bars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; width:100%; }
+.group-bar { display:flex; flex-direction:column; align-items:center; min-width:0; gap:6px; }
+.group-bar strong { font-size:.72rem; }
+.group-track { height:126px; width:min(22px,100%); display:flex; align-items:flex-end; background:var(--surface-raised); border-radius:4px; overflow:hidden; }
+.group-track .trend-fill { border-radius:4px 4px 0 0; }
+.status-donut-layout { display:grid; grid-template-columns:minmax(124px, .85fr) minmax(150px,1fr); align-items:center; gap:20px; min-height:180px; }
+.status-donut { width:min(100%,184px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; margin:auto; }
+.donut-centre { width:70%; aspect-ratio:1; border-radius:50%; display:flex; flex-direction:column; justify-content:center; align-items:center; background:var(--surface); }
+.donut-centre strong { font-size:2rem; line-height:1.15; }
+.donut-centre span { font-size:.75rem; color:var(--text-muted); }
+.donut-legend { display:grid; gap:7px; }
+.donut-row { text-decoration:none; color:var(--text-primary); display:grid; grid-template-columns:10px minmax(0,1fr) auto 2.4rem; align-items:center; gap:8px; padding:6px 0; font-size:.8rem; }
+.donut-row:hover,.workload-link:hover { color:var(--link); }
+.donut-row .muted { text-align:right; font-size:.72rem; }
+.labour-fill { background:linear-gradient(0deg,#287ba3,#4bc8cc); border-radius:4px 4px 0 0; }
+.labour-chart .trend-track { width:min(100%,38px); }
+.labour-chart .trend-column strong { font-size:clamp(.63rem,1vw,.8rem); white-space:nowrap; }
+.workload-link { display:flex; flex-direction:column; gap:6px; text-decoration:none; color:var(--text-primary); }
+.workload-label { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:.82rem; }
+.workload-label strong { flex:none; font-size:.75rem; }
+.stack-track { display:flex; height:9px; overflow:hidden; background:var(--surface-raised); border-radius:5px; }
+.stack-track > div { height:100%; transition:width 300ms ease; }
+.task-fill { background:#b69bfa; }
+.booking-status-fill { background:#59b5e9; }
+.dashboard-page .chart-footnote { margin-top:16px; }
+.dashboard-page .status-chart { gap:10px; }
+@media(max-width:78rem){ .dashboard-hero { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:60rem){ .dashboard-page .analytics-grid{grid-template-columns:minmax(0,1fr)} .dashboard-page .analytics-kpis,.dashboard-secondary{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:38rem){ .dashboard-page .analytics-card{padding:16px} .status-donut-layout{grid-template-columns:1fr} .status-donut{width:148px} .dashboard-page .stat{min-height:100px} .dashboard-page .stat-hint{font-size:.68rem} .grouped-trend{gap:4px} .chart-total{font-size:.68rem} }

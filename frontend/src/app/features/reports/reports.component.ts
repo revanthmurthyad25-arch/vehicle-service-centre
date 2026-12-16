@@ -17,15 +17,15 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, TableCo
       <div class="toolbar">
         <div class="filter">
           <label for="report-from">Opened from</label>
-          <input id="report-from" class="input" type="date" (change)="onFromDate($event)">
+          <input id="report-from" class="input" type="date" [value]="fromDate()" (change)="onFromDate($event)">
         </div>
         <div class="filter">
           <label for="report-to">Opened to</label>
-          <input id="report-to" class="input" type="date" (change)="onToDate($event)">
+          <input id="report-to" class="input" type="date" [value]="toDate()" (change)="onToDate($event)">
         </div>
         <div class="filter">
           <label for="report-status">Status</label>
-          <select id="report-status" class="input" (change)="onStatus($event)">
+          <select id="report-status" class="input" [value]="status()" (change)="onStatus($event)">
             <option value="">All completed</option>
             <option value="COMPLETED">Completed</option>
             <option value="DELIVERED">Delivered</option>

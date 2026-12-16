@@ -99,6 +99,10 @@ curl http://localhost:4200/api/dashboard/summary
 
 Both should return JSON. The second command confirms the Angular proxy.
 
+## Cloud deployment
+
+See [Cloud deployment and viva guide](docs/cloud-deployment.md) for the free Render + TiDB Cloud architecture, schema initialization, demo data and deployment checks.
+
 ## Vercel deployment
 
 Vercel hosts the static Angular frontend. The Spring Boot API and MySQL database must be hosted separately; set the Vercel environment variable `BACKEND_URL` to the API base URL.
@@ -180,7 +184,7 @@ Status flow: `OPEN → IN_PROGRESS | ON_HOLD`, `IN_PROGRESS → ON_HOLD | COMPLE
 
 ## Submission readiness
 
-- Repository: https://github.com/saivenkataad25-lab/Vehicle-Service-Centre-Job-Card-Management-System.git
+- Repository: https://github.com/revanthmurthyad25-arch/vehicle-service-centre
 - A ZIP can be supplied if faculty requests one.
 - Optional deployment: Vercel needs `BACKEND_URL` set to the hosted API base URL; see [Vercel deployment](#vercel-deployment).
 - Documentation index: [`docs/README.md`](docs/README.md)

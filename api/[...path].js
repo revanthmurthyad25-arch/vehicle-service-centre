@@ -11,7 +11,8 @@ async function readBody(req) {
 
 module.exports = async function handler(req, res) {
   try {
-    const backend = (process.env.BACKEND_URL || 'http://localhost:8080').replace(/\/+$/, '');
+    const backend = (process.env.BACKEND_URL || (process.env.VERCEL ? '' : 'http://localhost:8080')).replace(/\/+$/, '');
+    if (!backend) return res.status(503).json({ message: 'The cloud API has not been configured yet.' });
     const base = backend.endsWith('/api') ? backend : `${backend}/api`;
     const requestUrl = new URL(req.url || '/', 'http://localhost');
     const apiPath = requestUrl.pathname.replace(/^\/api/, '') || '/';
@@ -34,7 +35,8 @@ module.exports = async function handler(req, res) {
     const response = await fetch(target, {
       method: req.method,
       headers,
-      body
+      body,
+      signal: AbortSignal.timeout(55000)
     });
 
     for (const [name, value] of response.headers) {
@@ -45,6 +47,6 @@ module.exports = async function handler(req, res) {
 
     res.status(response.status).send(Buffer.from(await response.arrayBuffer()));
   } catch (error) {
-    res.status(502).json({ message: 'API proxy failed', detail: error.message });
+    res.status(502).json({ message: 'API proxy failed', detail: 'The backend may be waking up. Please try again shortly.' });
   }
 };

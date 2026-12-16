@@ -1,18 +1,14 @@
 # Dashboard analytics
 
-The workshop dashboard combines the existing Spring Boot API records into operational summaries. No separate analytics database or fabricated sample metrics are used.
+All metrics are derived from live Spring Boot API records backed by the database. The dashboard contains no mock data or chart-specific constants.
 
-## Included indicators
+- **Job cards, active queue, completion rate, overdue counts**: current job statuses and API summary.
+- **Monthly booking and job card activity**: count bookings by bookingDate and job cards by openedDate, for six months on a shared scale.
+- **Status distribution**: donut displaying count and percentage, with click-through to a filtered list.
+- **Estimated labour value**: total labour estimates (hours × hourly rate); the month chart groups by openedDate. This is not collected revenue.
+- **Technician workload**: active versus closed assigned jobs on a shared scale; click a technician to inspect their jobs.
+- **Top requested service tasks**: counts task entries across job cards.
+- **Booking conversion**: counts by booking status and converted share.
+- **Current jobs and recent bookings**: actual database rows linked to details.
 
-- **Estimated job value:** sum of the labour estimates on all job cards. This is an estimate of recorded labour value, not invoiced or collected revenue.
-- **Completed jobs and completion rate:** job cards in `COMPLETED` or `DELIVERED` status divided by all job cards.
-- **Unassigned jobs:** open/non-closed job cards without a technician assignment.
-- **Booking trend:** number of bookings created in each of the latest six calendar months, grouped by `bookingDate`.
-- **Technician workload:** assigned job-card count per technician, with completed/delivered count.
-- **Job status distribution:** existing live status-count chart.
-
-All indicators update when the dashboard is refreshed and reflect the records returned by the API. Empty datasets display zero values or an empty-state message. For accurate financial reporting, the application would need invoice/payment records; labour estimates must not be presented as actual revenue.
-
-## Data requirements
-
-The dashboard uses the existing `/api/dashboard/*`, `/api/job-cards`, `/api/service-bookings`, and `/api/technicians` endpoints. The backend and database must be running and seeded with records for populated analytics.
+The Refresh data button re-fetches all records. Empty datasets produce zero or empty states. Chart data is intentionally grouped in Angular for a small college project; the Spring Boot backend remains the source of truth. For large datasets, move aggregations into SQL and use pagination.

@@ -18,7 +18,7 @@ import { ConfirmDialogComponent, DataTableComponent, ErrorMessageComponent, Page
       <div class="toolbar">
         <div class="filter">
           <label for="booking-status">Booking status</label>
-          <select id="booking-status" class="input" (change)="onStatus($event)">
+          <select id="booking-status" class="input" [value]="status()" (change)="onStatus($event)">
             <option value="">All statuses</option>
             <option value="PENDING">Pending</option>
             <option value="CONFIRMED">Confirmed</option>
@@ -28,11 +28,11 @@ import { ConfirmDialogComponent, DataTableComponent, ErrorMessageComponent, Page
         </div>
         <div class="filter">
           <label for="booking-date">Preferred date</label>
-          <input id="booking-date" class="input" type="date" (change)="onDate($event)">
+          <input id="booking-date" class="input" type="date" [value]="preferredDate()" (change)="onDate($event)">
         </div>
         <div class="filter">
           <label for="booking-registration">Registration</label>
-          <input id="booking-registration" class="input" type="search" placeholder="Vehicle registration" (input)="onRegistration($event)">
+          <input id="booking-registration" class="input" type="search" placeholder="Vehicle registration" [value]="registration()" (input)="onRegistration($event)">
         </div>
         <div class="filter-actions">
           <button class="btn btn-secondary" type="button" (click)="clearFilters()">Clear filters</button>
