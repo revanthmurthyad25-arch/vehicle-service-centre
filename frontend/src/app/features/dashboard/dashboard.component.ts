@@ -26,7 +26,7 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusB
           <p class="muted">The free backend may take a moment to wake up after inactivity.</p>
         </section>
       } @else {
-        <div class="dashboard-meta"><span class="live-dot"></span> Live database records <span>·</span> Updated {{ lastUpdated() }}</div>
+        <div class="dashboard-meta"><span class="live-dot"></span> Live database records <span>·</span> Demo workspace — use fictional data only <span>·</span> Updated {{ lastUpdated() }}</div>
 
         <div class="stat-grid analytics-kpis">
           <a class="stat stat-link" routerLink="/job-cards">
