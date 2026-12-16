@@ -1,14 +1,15 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ApiService } from '../../core/api.service';
-import { Booking, Customer, DashboardSummary, JobCard, StatusCount, Vehicle } from '../../core/models';
+import { Booking, Customer, DashboardSummary, JobCard, StatusCount, Technician, Vehicle } from '../../core/models';
 import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusBadgeComponent, TableColumn } from '../../shared/ui';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [RouterLink, DecimalPipe, DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <div class="page">
       <app-page-header title="Workshop dashboard" description="Overview of bookings and workshop jobs">
@@ -56,6 +57,65 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusB
           </a>
         </div>
 
+        <div class="stat-grid analytics-kpis">
+          <div class="stat">
+            <span class="stat-label">Estimated job value</span>
+            <span class="stat-value num">₹{{ estimatedJobValue() | number:'1.0-0' }}</span>
+            <span class="stat-hint">Based on labour estimates, not collected revenue</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Completed jobs</span>
+            <span class="stat-value num">{{ completedJobs() }}</span>
+            <span class="stat-hint">{{ completionRate() | number:'1.0-0' }}% of all job cards</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Unassigned jobs</span>
+            <span class="stat-value num">{{ unassignedJobs() }}</span>
+            <span class="stat-hint">Jobs waiting for a technician</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Technicians</span>
+            <span class="stat-value num">{{ technicians().length }}</span>
+            <span class="stat-hint">Registered workshop team</span>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <section class="card analytics-card">
+            <div class="section-heading chart-heading">
+              <div><h2>Booking trend</h2><p class="muted">Bookings created over the last six months</p></div>
+              <span class="chart-total num">{{ bookings().length }} total</span>
+            </div>
+            <div class="trend-chart" role="img" aria-label="Bookings created in each of the last six months">
+              @for (month of monthlyBookings(); track month.label) {
+                <div class="trend-column">
+                  <strong class="num">{{ month.count }}</strong>
+                  <div class="trend-track"><div class="trend-fill" [style.height.%]="trendHeight(month.count)"></div></div>
+                  <span>{{ month.label }}</span>
+                </div>
+              }
+            </div>
+          </section>
+
+          <section class="card analytics-card">
+            <div class="section-heading chart-heading">
+              <div><h2>Technician workload</h2><p class="muted">Assigned job cards by technician</p></div>
+            </div>
+            <div class="status-chart">
+              @for (person of technicianWorkload(); track person.name) {
+                <div class="bar-row workload-row">
+                  <div class="bar-label"><span>{{ person.name }}</span><strong class="num">{{ person.count }}</strong></div>
+                  <div class="bar-track"><div class="bar-fill workload-fill" [style.width.%]="workloadWidth(person.count)"></div></div>
+                  <span class="bar-percent">{{ person.completed }} done</span>
+                </div>
+              } @empty {
+                <p class="muted">No technician assignments yet.</p>
+              }
+            </div>
+            <div class="chart-footnote">Completion counts include job cards marked COMPLETED or DELIVERED.</div>
+          </section>
+        </div>
+
         <div class="split">
           <section class="card">
             <div class="section-heading">
@@ -72,30 +132,31 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusB
             />
           </section>
 
-          <section class="card status-chart-card">
-            <div class="section-heading">
+          <section class="card analytics-card">
+            <div class="section-heading chart-heading">
               <div>
-                <h2>Job status distribution</h2>
-                <p class="chart-caption">Live breakdown of job cards by current status</p>
+                <h2>Job status analytics</h2>
+                <p class="muted">Live distribution of workshop jobs</p>
               </div>
+              <span class="chart-total num">{{ totalJobs() }} total</span>
             </div>
-            @if (counts().length) {
-              <div class="status-chart" aria-label="Job cards by status">
-                @for (item of counts(); track item.status) {
-                  <div class="status-chart-row">
-                    <div class="status-chart-label">
-                      <app-status-badge [status]="item.status" />
-                      <span class="num">{{ item.count }}</span>
-                    </div>
-                    <div class="status-track" role="progressbar" [attr.aria-label]="item.status" [attr.aria-valuenow]="item.count" [attr.aria-valuemin]="0" [attr.aria-valuemax]="maxStatusCount()">
-                      <div class="status-fill" [style.width.%]="statusPercent(item.count)"></div>
-                    </div>
+            <div class="status-chart" role="img" aria-label="Horizontal bar chart showing job counts by status">
+              @for (item of counts(); track item.status) {
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <app-status-badge [status]="item.status" />
+                    <strong class="num">{{ item.count }}</strong>
                   </div>
-                }
-              </div>
-            } @else {
-              <p class="chart-caption">No job status data is available yet.</p>
-            }
+                  <div class="bar-track">
+                    <div class="bar-fill" [class]="'bar-fill bar-fill--' + item.status.toLowerCase().replace('_', '-')" [style.width.%]="barWidth(item.count)"></div>
+                  </div>
+                  <span class="bar-percent num">{{ totalJobs() ? ((item.count / totalJobs()) * 100 | number:'1.0-0') : 0 }}%</span>
+                </div>
+              } @empty {
+                <p class="muted">No job status data available yet.</p>
+              }
+            </div>
+            <div class="chart-footnote">Percentages are calculated from current job-card records.</div>
           </section>
         </div>
 
@@ -113,16 +174,7 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusB
         </section>
       }
     </div>
-  `,
-  styles: [`
-    .status-chart-card { min-width: 0; }
-    .chart-caption { margin: .35rem 0 0; color: var(--muted, #6b7280); font-size: .875rem; }
-    .status-chart { display: grid; gap: 1.15rem; margin-top: 1.25rem; }
-    .status-chart-row { display: grid; gap: .55rem; }
-    .status-chart-label { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    .status-track { height: 10px; overflow: hidden; border-radius: 999px; background: var(--surface-muted, #e5e7eb); }
-    .status-fill { height: 100%; min-width: 0; border-radius: inherit; background: var(--primary, #3978d4); transition: width 240ms ease; }
-  `]
+  `
 })
 export class DashboardComponent implements OnInit {
   private readonly api = inject(ApiService);
@@ -133,6 +185,8 @@ export class DashboardComponent implements OnInit {
   readonly bookings = signal<Booking[]>([]);
   readonly vehicles = signal<Vehicle[]>([]);
   readonly customers = signal<Customer[]>([]);
+  readonly allJobs = signal<JobCard[]>([]);
+  readonly technicians = signal<Technician[]>([]);
   readonly loading = signal(true);
   readonly error = signal('');
 
@@ -170,7 +224,9 @@ export class DashboardComponent implements OnInit {
       upcoming: this.api.upcomingJobs(),
       bookings: this.api.bookings({}),
       vehicles: this.api.vehicles({}),
-      customers: this.api.customers()
+      customers: this.api.customers(),
+      jobs: this.api.jobCards({}),
+      technicians: this.api.technicians({})
     }).subscribe({
       next: (result) => {
         this.summary.set(result.summary);
@@ -180,6 +236,8 @@ export class DashboardComponent implements OnInit {
         this.bookings.set(result.bookings);
         this.vehicles.set(result.vehicles);
         this.customers.set(result.customers);
+        this.allJobs.set(result.jobs);
+        this.technicians.set(result.technicians);
         this.currentJobs.set([...result.delayed, ...result.upcoming].slice(0, 8).map((card) => this.toJobRow(card)));
         this.recentBookings.set([...result.bookings].sort((a, b) => b.bookingDate.localeCompare(a.bookingDate)).slice(0, 5));
         this.loading.set(false);
@@ -195,12 +253,64 @@ export class DashboardComponent implements OnInit {
     return this.counts().find((item) => item.status === status)?.count ?? 0;
   }
 
-  maxStatusCount(): number {
-    return Math.max(1, ...this.counts().map((item) => item.count));
+  totalJobs(): number {
+    return this.counts().reduce((total, item) => total + item.count, 0);
   }
 
-  statusPercent(count: number): number {
-    return Math.max(0, Math.min(100, (count / this.maxStatusCount()) * 100));
+  barWidth(count: number): number {
+    const maximum = Math.max(...this.counts().map((item) => item.count), 0);
+    return maximum > 0 ? (count / maximum) * 100 : 0;
+  }
+
+  estimatedJobValue(): number {
+    return this.allJobs().reduce((total, job) => total + Number(job.labourEstimate ?? 0), 0);
+  }
+
+  completedJobs(): number {
+    return this.allJobs().filter((job) => ['COMPLETED', 'DELIVERED'].includes(job.jobStatus)).length;
+  }
+
+  completionRate(): number {
+    return this.allJobs().length ? (this.completedJobs() / this.allJobs().length) * 100 : 0;
+  }
+
+  unassignedJobs(): number {
+    return this.allJobs().filter((job) => job.technicianId == null && !['COMPLETED', 'DELIVERED'].includes(job.jobStatus)).length;
+  }
+
+  monthlyBookings(): { label: string; count: number }[] {
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1);
+      return { year: date.getFullYear(), month: date.getMonth(), label: date.toLocaleDateString('en-IN', { month: 'short' }), count: 0 };
+    });
+    for (const booking of this.bookings()) {
+      const date = new Date(`${booking.bookingDate}T00:00:00`);
+      const month = months.find((item) => item.year === date.getFullYear() && item.month === date.getMonth());
+      if (month) month.count += 1;
+    }
+    return months;
+  }
+
+  trendHeight(count: number): number {
+    const max = Math.max(...this.monthlyBookings().map((month) => month.count), 1);
+    return count ? Math.max((count / max) * 100, 4) : 0;
+  }
+
+  technicianWorkload(): { name: string; count: number; completed: number }[] {
+    return this.technicians().map((technician) => {
+      const jobs = this.allJobs().filter((job) => job.technicianId === technician.id);
+      return {
+        name: technician.fullName,
+        count: jobs.length,
+        completed: jobs.filter((job) => ['COMPLETED', 'DELIVERED'].includes(job.jobStatus)).length
+      };
+    }).filter((person) => person.count > 0).sort((a, b) => b.count - a.count).slice(0, 6);
+  }
+
+  workloadWidth(count: number): number {
+    const max = Math.max(...this.technicianWorkload().map((person) => person.count), 1);
+    return (count / max) * 100;
   }
 
   private toJobRow(card: JobCard): Record<string, unknown> {

@@ -17,5 +17,8 @@
     "evidence:newman": "node scripts/evidence/run-newman.mjs",
     "evidence:pages": "bash -c '. scripts/env.sh && node scripts/evidence/generate-evidence-pages.mjs'",
     "evidence:screenshots": "node scripts/evidence/screenshots.mjs"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   }
 }

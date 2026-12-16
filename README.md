@@ -10,7 +10,7 @@ Full-stack CRUD and workflow application for customers, vehicles, service bookin
 - Task-level labour estimates calculated by the backend
 - Job status history with allowed transitions only
 - Protected deletion for linked or completed records
-- Dashboard with live counts, overdue jobs, upcoming jobs, and a visual job-status distribution chart
+- Dashboard with live counts, overdue jobs, upcoming jobs, and status breakdown
 - Completed-job report with client-side date and status filters
 
 ## Tech stack and verified versions
