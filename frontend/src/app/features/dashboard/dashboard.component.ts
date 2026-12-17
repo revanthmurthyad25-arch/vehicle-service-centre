@@ -12,7 +12,7 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusB
   imports: [RouterLink, DecimalPipe, DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <div class="page dashboard-page">
-      <app-page-header title="Workshop analytics" description="Live overview of bookings, workshop jobs and estimated labour value">
+      <app-page-header title="Workshop analytics" description="Tableau visualization dashboard and live workshop overview">
         <button actions class="btn btn-secondary" type="button" (click)="load()" [disabled]="loading()">Refresh data</button>
         <a actions class="btn btn-primary" routerLink="/bookings/new">New booking</a>
       </app-page-header>
@@ -51,6 +51,33 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusB
           </div>
         </div>
 
+      }
+
+      <section class="card" aria-labelledby="tableau-dashboard-heading">
+        <div class="section-heading chart-heading">
+          <div>
+            <h2 id="tableau-dashboard-heading">Tableau workshop analytics</h2>
+            <p class="muted">Interactive Tableau Public dashboard · Anonymized demo-data snapshot, 17 Dec 2026</p>
+          </div>
+          <a class="btn btn-secondary" href="https://public.tableau.com/app/profile/revanth.murthy/viz/VehicleServiceCentreJobCardAnalytics/WorkshopAnalytics" target="_blank" rel="noopener noreferrer">Open in Tableau ↗</a>
+        </div>
+        <div style="overflow-x: auto; border-radius: 8px; background: #fff;">
+          <iframe
+            title="Tableau vehicle service centre workshop analytics"
+            src="https://public.tableau.com/views/VehicleServiceCentreJobCardAnalytics/WorkshopAnalytics?:embed=yes&amp;:showVizHome=no&amp;:tabs=no&amp;:toolbar=yes&amp;:device=desktop"
+            style="display: block; width: 100%; min-width: 1000px; height: 1230px; border: 0;"
+            loading="eager"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin">
+          </iframe>
+        </div>
+        <p class="chart-footnote">The Tableau charts reflect the published demo extract. Live workshop records, totals and charts below refresh separately; Tableau needs a new extract to reflect later changes.</p>
+      </section>
+
+      @if (!error() && !loading()) {
+        <details class="card" style="margin-bottom: 1rem;">
+          <summary style="cursor: pointer; font-weight: 600;">View live database charts</summary>
+          <p class="muted">These charts update from current workshop records independently of the published Tableau extract.</p>
         <div class="analytics-grid dashboard-hero">
           <section class="card analytics-card">
             <div class="section-heading chart-heading">
@@ -157,6 +184,8 @@ import { DataTableComponent, ErrorMessageComponent, PageHeaderComponent, StatusB
             <p class="chart-footnote">{{ bookingConversion() | number:'1.0-0' }}% of bookings converted to job cards.</p>
           </section>
         </div>
+
+        </details>
 
         <div class="stat-grid dashboard-secondary">
           <a class="stat stat-link" routerLink="/customers"><span class="stat-label">Customers</span><span class="stat-value num">{{ summary()?.customers ?? 0 }}</span></a>
